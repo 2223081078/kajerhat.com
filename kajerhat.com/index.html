@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>কাজেরহাট - অল-ইন-ওয়ান</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-green: #2e4d1a;
+            --light-green: #dcedc8;
+            --white: #ffffff;
+            --bg-gray: #f4f4f4;
+            --card-gray: #ebebeb;
+            --red: #b00000;
+        }
+
+        body { margin: 0; font-family: 'Segoe UI', Tahoma, sans-serif; background-color: var(--white); }
+
+        /* --- হেডার --- */
+        header {
+            background-color: var(--primary-green);
+            padding: 10px 5%; display: flex; justify-content: space-between; align-items: center;
+            color: white; position: sticky; top: 0; z-index: 1000; border-bottom: 3px solid white;
+        }
+        .logo { font-size: 24px; font-weight: bold; cursor: pointer; display: flex; align-items: center; gap: 8px; }
+        .nav-links { display: flex; gap: 8px; align-items: center; }
+        .nav-btn {
+            background: white; border: none; padding: 6px 12px; border-radius: 5px;
+            cursor: pointer; font-weight: bold; display: flex; align-items: center; gap: 5px; font-size: 13px;
+        }
+        .signout-btn { background: var(--red); color: white; } /* */
+
+        .header-profile-icon {
+            width: 35px; height: 35px; border-radius: 50%; overflow: hidden;
+            border: 2px solid white; cursor: pointer; margin-left: 10px;
+            display: flex; justify-content: center; align-items: center; background: #ddd;
+        }
+        .header-profile-icon img { width: 100%; height: 100%; object-fit: cover; }
+
+        /* --- ভিউ ও গ্রিড --- */
+        .view { display: none; padding: 20px 2%; }
+        .active-view { display: block; }
+
+        .post-grid { display: grid; gap: 20px; }
+        #home-view .post-grid { grid-template-columns: repeat(4, 1fr); } /* হোম ৪ কলাম */
+        #profile-view .post-grid { grid-template-columns: repeat(3, 1fr); } /* প্রোফাইল ৩ কলাম */
+
+        /* --- ফিল্টার বার --- */
+        .filter-bar-container {
+            background-color: var(--card-gray); padding: 12px 20px; border-radius: 10px;
+            display: flex; justify-content: space-between; align-items: center;
+            width: 95%; margin: 0 auto 30px auto;
+        } /* */
+        .category-dropdown { padding: 8px 15px; border-radius: 8px; border: 1px solid #ccc; cursor: pointer; font-weight: bold; }
+
+        /* --- পোস্ট কার্ড ডিজাইন --- */
+        .post-card {
+            background: var(--white); border-radius: 20px; overflow: hidden;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.08); border: 1px solid #eee;
+        }
+        .post-card img.main-post-img { width: 100%; aspect-ratio: 2 / 1; object-fit: cover; }
+        .post-info { padding: 12px; font-size: 13px; color: #333; text-align: left; min-height: 50px; }
+        
+        .post-footer {
+            padding: 10px 12px; border-top: 1px solid #eee; background: #fafafa;
+            display: flex; justify-content: space-between; align-items: center; font-size: 12px;
+        }
+        .poster-info { display: flex; align-items: center; gap: 8px; }
+        .poster-img { width: 35px; height: 35px; aspect-ratio: 1/1; border-radius: 50%; object-fit: cover; border: 1px solid #ccc; }
+        .chat-btn { background: #dcedc8; border: none; padding: 5px 12px; border-radius: 5px; cursor: pointer; font-weight: bold; }
+        .cat-label-text { font-weight: bold; color: var(--primary-green); }
+
+        /* --- প্রোফাইল সেকশন --- */
+        .profile-header-container { text-align: center; margin-bottom: 20px; }
+        .profile-bg {
+            width: 100%; max-width: 1100px; margin: 0 auto; background: var(--card-gray);
+            border-radius: 30px; height: 260px; position: relative; background-size: cover; background-position: center;
+            cursor: pointer;
+        }
+        .cover-prompt {
+            position: absolute; right: 20px; bottom: 20px; background: rgba(255,255,255,0.9);
+            padding: 8px 15px; border-radius: 8px; font-size: 13px; font-weight: bold; pointer-events: none;
+        } /* */
+        .profile-pic-box {
+            position: absolute; left: 50%; bottom: -65px; transform: translateX(-50%);
+            width: 150px; height: 150px; background: #ddd; border: 5px solid white;
+            border-radius: 50%; overflow: hidden; display: flex; align-items: center; justify-content: center;
+            cursor: pointer;
+        } /* */
+        .profile-pic-box img { width: 100%; height: 100%; object-fit: cover; }
+        .user-name-display { margin-top: 75px; font-size: 22px; font-weight: bold; color: #333; }
+
+        /* --- মডাল স্টাইল --- */
+        .modal {
+            display: none; position: fixed; z-index: 2000; left: 0; top: 0;
+            width: 100%; height: 100%; background: rgba(0,0,0,0.5); backdrop-filter: blur(3px);
+        }
+        .modal-content {
+            background: #f4f4f4; margin: 5% auto; padding: 35px; width: 420px; border-radius: 40px; text-align: center; position: relative;
+        }
+        .close-x { position: absolute; right: 25px; top: 20px; font-size: 24px; cursor: pointer; color: #888; }
+        input, select, textarea { width: 100%; padding: 12px; margin-bottom: 12px; border-radius: 10px; border: 1px solid #ccc; box-sizing: border-box; }
+        .main-btn { background: var(--primary-green); color: white; border: none; padding: 12px; width: 100%; border-radius: 10px; font-weight: bold; cursor: pointer; font-size: 16px; }
+        .signup-btn { background: var(--light-green); color: black; margin-bottom: 15px; }
+
+        input[type="file"] { display: none; }
+
+        @media (max-width: 1100px) { #home-view .post-grid { grid-template-columns: repeat(2, 1fr); } }
+        @media (max-width: 600px) { #home-view .post-grid { grid-template-columns: repeat(1, 1fr); } }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="logo" onclick="switchView('home-view')">কাজেরহাট</div>
+        <div id="guest-nav">
+            <button class="nav-btn" onclick="openModal('authModal')">অ্যাকাউন্ট <i class="fas fa-user-circle"></i></button>
+        </div>
+        <div id="user-nav" class="nav-links" style="display: none;">
+            <button class="nav-btn" onclick="switchView('home-view')"><i class="fas fa-home"></i> মূলপৃষ্ঠা</button>
+            <button class="nav-btn"><i class="fas fa-comments"></i> চ্যাট-বাক্স</button>
+            <button class="nav-btn signout-btn" onclick="logout()">সাইন আউট</button>
+            <div class="header-profile-icon" onclick="switchView('profile-view')">
+                <img id="headerProfileImg" src="" style="display: none;">
+                <i id="headerProfilePlaceholder" class="fas fa-user-circle" style="font-size: 28px; color: #white;"></i>
+            </div>
+        </div>
+    </header>
+
+    <main id="home-view" class="view active-view">
+        <div class="filter-bar-container">
+            <div style="font-weight:bold;">পছন্দের কাজগুলো বাছাই করুন <i class="fas fa-filter"></i></div>
+            <select class="category-dropdown" id="homeFilter" onchange="renderPosts()">
+                <option value="সব">সব ক্যাটাগরি ▼</option>
+                <option value="গাড়ি ভাড়া">গাড়ি ভাড়া</option>
+                <option value="বাড়ি ভাড়া">বাড়ি ভাড়া</option>
+                <option value="মাঠ শ্রমিক">মাঠ শ্রমিক</option>
+                <option value="অফিস কর্মচারী">অফিস কর্মচারী</option>
+                <option value="ইন্টেরিয়র ডিজাইন">ইন্টেরিয়র ডিজাইন</option>
+                <option value="ওয়েব ডেভেলপমেন্ট">ওয়েব ডেভেলপমেন্ট</option>
+                <option value="অ্যাপ ডেভেলপমেন্ট">অ্যাপ ডেভেলপমেন্ট</option>
+                <option value="অন্যান্য">অন্যান্য</option>
+            </select>
+        </div>
+        <div id="global-grid" class="post-grid"></div>
+    </main>
+
+    <main id="profile-view" class="view">
+        <div class="profile-header-container">
+            <div class="profile-bg" id="coverDisplay" onclick="document.getElementById('coverInput').click()">
+                <span class="cover-prompt" id="coverText"><i class="fas fa-camera"></i> কভার ফটো সেট করুন</span>
+                <input type="file" id="coverInput" onchange="updateProfileAsset(event, 'coverDisplay', 'bg')">
+                <div class="profile-pic-box" onclick="event.stopPropagation(); document.getElementById('picInput').click()">
+                    <img id="profilePreview" src="" style="display:none;">
+                    <i id="picIcon" class="fas fa-camera" style="font-size:24px; color:#666;"></i>
+                    <input type="file" id="picInput" onchange="updateProfileAsset(event, 'profilePreview', 'img')">
+                </div>
+            </div>
+            <div class="user-name-display" id="displayName">Dip</div>
+        </div>
+        <div style="width:100%; max-width:1100px; margin: 20px auto; text-align:center;">
+            <button style="width:100%; padding:15px; background:var(--card-gray); border:none; border-radius:10px; cursor:pointer; font-weight:bold;" onclick="openModal('postModal')">নতুন পোস্ট তৈরি করুন...</button>
+            <div id="user-grid" class="post-grid" style="margin-top:30px;"></div>
+        </div>
+    </main>
+
+    <div id="authModal" class="modal">
+        <div class="modal-content">
+            <span class="close-x" onclick="closeModal('authModal')">&times;</span>
+            <div id="signupSection">
+                <input type="text" id="regName" placeholder="আপনার নাম লিখুন...">
+                <input type="email" id="regEmail" placeholder="আপনার ইমেইল লিখুন...">
+                <input type="text" id="regUser" placeholder="ইউজারনেম সেট করুন...">
+                <input type="password" id="regPass" placeholder="পাসওয়ার্ড লিখুন...">
+                <input type="password" id="regPass2" placeholder="পুনরায় পাসওয়ার্ড লিখুন...">
+                <button class="main-btn signup-btn" onclick="handleAuth('signup')">অ্যাকাউন্ট তৈরি করুন</button>
+                <button class="main-btn" onclick="toggleAuth('login')">আগের অ্যাকাউন্টে প্রবেশ করুন</button>
+            </div>
+            <div id="loginSection" style="display: none;">
+                <h3 style="margin-bottom: 20px;">আগের অ্যাকাউন্টে প্রবেশ করতে</h3>
+                <input type="text" id="loginUser" placeholder="ইউজারনেম লিখুন...">
+                <input type="password" id="loginPass" placeholder="পাসওয়ার্ড লিখুন...">
+                <button class="main-btn" onclick="handleAuth('login')">অ্যাকাউন্টে প্রবেশ করুন</button>
+                <p onclick="toggleAuth('signup')" style="color:green; cursor:pointer; font-size:13px; margin-top:10px;">নতুন অ্যাকাউন্ট তৈরি করুন</p>
+            </div>
+        </div>
+    </div>
+
+    <div id="postModal" class="modal"><div class="modal-content">
+        <span class="close-x" onclick="closeModal('postModal')">&times;</span>
+        <h3>নতুন পোস্ট</h3>
+        <textarea id="postDesc" placeholder="কাজের বিবরণ লিখুন..." rows="3"></textarea>
+        <label style="display:block; background:white; padding:10px; margin-bottom:12px; cursor:pointer; border:1px solid #ccc; border-radius:8px;"><i class="fas fa-image"></i> ২ঃ১ সাইজের একটি ছবি আপলোড করুন... <input type="file" id="postImgInput" accept="image/*" style="display:none"></label>
+        <select id="postCat">
+            <option value="খালি">ক্যাটাগরি বাচুন</option>
+            <option value="গাড়ি ভাড়া">গাড়ি ভাড়া</option>
+            <option value="বাড়ি ভাড়া">বাড়ি ভাড়া</option>
+            <option value="মাঠ শ্রমিক">মাঠ শ্রমিক</option>
+            <option value="অফিস কর্মচারী">অফিস কর্মচারী</option>
+            <option value="ইন্টেরিয়র ডিজাইন">ইন্টেরিয়র ডিজাইন</option>
+            <option value="ওয়েব ডেভেলপমেন্ট">ওয়েব ডেভেলপমেন্ট</option>
+            <option value="অ্যাপ ডেভেলপমেন্ট">অ্যাপ ডেভেলপমেন্ট</option>
+            <option value="অন্যান্য">অন্যান্য</option>
+        </select>
+        <button class="main-btn" onclick="createNewPost()">পোস্ট করুন</button>
+    </div></div>
+
+    <script>
+        let users = JSON.parse(localStorage.getItem('kajerhat_users')) || {};
+        let allPosts = JSON.parse(localStorage.getItem('kajerhat_posts')) || [];
+        let currentUser = localStorage.getItem('kajerhat_session') || null;
+
+        function saveToLocal() {
+            localStorage.setItem('kajerhat_users', JSON.stringify(users));
+            localStorage.setItem('kajerhat_posts', JSON.stringify(allPosts));
+            localStorage.setItem('kajerhat_session', currentUser);
+        }
+
+        function switchView(id) {
+            document.querySelectorAll('.view').forEach(v => v.classList.remove('active-view'));
+            document.getElementById(id).classList.add('active-view');
+            renderPosts();
+        }
+
+        function openModal(id) { document.getElementById(id).style.display = 'block'; }
+        function closeModal(id) { document.getElementById(id).style.display = 'none'; }
+        function toggleAuth(type) {
+            document.getElementById('signupSection').style.display = type === 'signup' ? 'block' : 'none';
+            document.getElementById('loginSection').style.display = type === 'login' ? 'block' : 'none';
+        }
+
+        function handleAuth(type) {
+            if(type === 'signup') {
+                const name = document.getElementById('regName').value;
+                const email = document.getElementById('regEmail').value;
+                const userKey = document.getElementById('regUser').value;
+                const pass = document.getElementById('regPass').value;
+                const pass2 = document.getElementById('regPass2').value;
+
+                if(!name || !email || !userKey || !pass || !pass2) return alert("সব তথ্য দিন!");
+                if(pass !== pass2) return alert("পাসওয়ার্ড দুটি মিলেনি!");
+                if(users[userKey]) return alert("এই ইউজারনেম আগেই ব্যবহার হয়েছে!");
+                
+                users[userKey] = { name, email, pass, profilePic: '', coverPic: '' };
+                currentUser = userKey;
+            } else {
+                const userKey = document.getElementById('loginUser').value;
+                const pass = document.getElementById('loginPass').value;
+                if(!users[userKey] || users[userKey].pass !== pass) return alert("ভুল ইউজারনেম বা পাসওয়ার্ড!");
+                currentUser = userKey;
+            }
+            saveToLocal();
+            loginSuccess();
+        }
+
+        function loginSuccess() {
+            const userData = users[currentUser];
+            document.getElementById('displayName').innerText = userData.name;
+            document.getElementById('guest-nav').style.display = 'none';
+            document.getElementById('user-nav').style.display = 'flex';
+            
+            if(userData.profilePic) updateUIImages(userData.profilePic);
+            if(userData.coverPic) {
+                document.getElementById('coverDisplay').style.backgroundImage = `url(${userData.coverPic})`;
+                document.getElementById('coverText').style.display = 'none';
+            }
+            closeModal('authModal');
+            switchView('profile-view');
+        }
+
+        function updateUIImages(src) {
+            document.getElementById('profilePreview').src = src;
+            document.getElementById('profilePreview').style.display = 'block';
+            document.getElementById('picIcon').style.display = 'none';
+            document.getElementById('headerProfileImg').src = src;
+            document.getElementById('headerProfileImg').style.display = 'block';
+            document.getElementById('headerProfilePlaceholder').style.display = 'none';
+        }
+
+        /* --- সাইন আউট ফিক্স --- */
+        function logout() {
+            currentUser = null;
+            localStorage.removeItem('kajerhat_session'); // সেশন ডিলিট করা আবশ্যক
+            location.reload(); // পেজ রিলোড দিয়ে স্টেট রিসেট করা
+        }
+
+        function updateProfileAsset(event, targetId, mode) {
+            const reader = new FileReader();
+            reader.onload = () => {
+                if(mode === 'bg') {
+                    users[currentUser].coverPic = reader.result;
+                    document.getElementById(targetId).style.backgroundImage = `url(${reader.result})`;
+                    document.getElementById('coverText').style.display = 'none';
+                } else {
+                    users[currentUser].profilePic = reader.result;
+                    updateUIImages(reader.result);
+                }
+                saveToLocal();
+                renderPosts();
+            };
+            reader.readAsDataURL(event.target.files[0]);
+        }
+
+        function createNewPost() {
+            const desc = document.getElementById('postDesc').value;
+            const cat = document.getElementById('postCat').value;
+            const fileInput = document.getElementById('postImgInput');
+            if(!desc || !fileInput.files[0]) return alert("তথ্য দিন!");
+            
+            const reader = new FileReader();
+            reader.onload = () => {
+                allPosts.unshift({ 
+                    desc, cat, img: reader.result, 
+                    uName: users[currentUser].name, 
+                    uPic: users[currentUser].profilePic,
+                    uId: currentUser 
+                });
+                saveToLocal(); renderPosts(); closeModal('postModal');
+                document.getElementById('postDesc').value = "";
+            };
+            reader.readAsDataURL(fileInput.files[0]);
+        }
+
+        function renderPosts() {
+            const filter = document.getElementById('homeFilter').value;
+            const hGrid = document.getElementById('global-grid');
+            const uGrid = document.getElementById('user-grid');
+            
+            hGrid.innerHTML = '';
+            const filtered = filter === 'সব' ? allPosts : allPosts.filter(p => p.cat === filter);
+            filtered.forEach(p => {
+                hGrid.innerHTML += `<div class="post-card">
+                    <img src="${p.img}" class="main-post-img">
+                    <div class="post-info">${p.desc}</div>
+                    <div class="post-footer">
+                        <div class="poster-info"><img src="${p.uPic || ''}" class="poster-img"><b>${p.uName}</b></div>
+                        <button class="chat-btn">চ্যাট করুন</button>
+                    </div>
+                </div>`;
+            });
+
+            if(currentUser) {
+                uGrid.innerHTML = '';
+                allPosts.filter(p => p.uId === currentUser).forEach(p => {
+                    uGrid.innerHTML += `<div class="post-card">
+                        <img src="${p.img}" class="main-post-img">
+                        <div class="post-info">${p.desc}</div>
+                        <div class="post-footer">
+                            <div class="cat-label-text">ক্যাটাগরি</div>
+                            <div class="cat-label-text">${p.cat}</div>
+                        </div>
+                    </div>`;
+                });
+            }
+        }
+
+        window.onload = () => { if(currentUser) loginSuccess(); else renderPosts(); };
+    </script>
+</body>
+</html>
